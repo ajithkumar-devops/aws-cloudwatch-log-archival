@@ -1,0 +1,39 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Cloudwatch Log Archival
+
+Parameters:
+  Application:
+    Type: String
+  Env:
+    Type: String
+    AllowedValues:
+      - dev
+      - prod
+    Description: Deployment Environment.
+    Default: dev
+  LogLevel:
+    Type: String
+    Default: info
+
+Resources:
+  CloudWatchLogArchivalTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    Properties:
+      AttributeDefinitions:
+        - AttributeName: log_group
+          AttributeType: S
+        - AttributeName: from_time
+          AttributeType: N
+      KeySchema:
+        - AttributeName: log_group
+          KeyType: HASH
+        - AttributeName: from_time
+          KeyType: RANGE
+      BillingMode: PAY_PER_REQUEST
+      TableName: !Sub ${Env}-${Application}
+      DeletionProtectionEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+

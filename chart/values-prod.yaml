@@ -1,0 +1,24 @@
+env: prod
+
+requests:
+  memory: 512Mi
+  cpu: 100m
+
+limits:
+  memory: 1G
+
+roleArn: arn:aws:iam::911901878759:role/cloudformation/prod-aws-cloudwatch-log-archival-service-account-role
+
+cron: "30 11 2 * *"
+suspend: false
+
+s3_bucket: "prod-cloudwatch-logs-archival"
+dynamodb_table: "prod-aws-cloudwatch-log-archival"
+age_of_logs_to_be_archived_in_months: "1"
+duration_of_logs_to_be_archived_in_months: "1"
+export_task_sleep_time: "10"
+describe_log_groups_sleep_time: "0.2"
+log_groups_retention_period: "365"
+log_level: "INFO"
+s3_URI_for_dynamodb_dumps: "s3://infra-dumps/aws-cloudwatch-log-archival/dynamodb_dumps/"
+new_retention_period: "365"

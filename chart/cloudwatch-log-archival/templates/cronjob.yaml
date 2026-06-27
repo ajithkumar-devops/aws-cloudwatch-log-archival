@@ -1,0 +1,60 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+    name: {{ .Chart.Name }}
+    namespace: devops
+    labels:
+      app: {{ .Chart.Name }}
+      tags.datadoghq.com/env: {{ .Values.env }}
+      tags.datadoghq.com/service: {{ .Chart.Name }}
+      tags.datadoghq.com/version: "{{ .Values.version }}"
+spec:
+  schedule: "{{ .Values.cron }}"
+  suspend: {{ .Values.suspend }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          annotations:
+            ad.datadoghq.com/{{ .Chart.Name }}.logs: '[{"source":"python","service":"{{ .Chart.Name }}","log_processing_rules":[{"type": "exclude_at_match","name":"exclude_debug_logs","pattern":"(DEBUG|botocore.credentials)"}]}]'
+          labels:
+            app: {{ .Chart.Name }}
+            tags.datadoghq.com/env: {{ .Values.env }}
+            tags.datadoghq.com/service: {{ .Chart.Name }}
+            tags.datadoghq.com/version: "{{ .Values.version }}"
+        spec:
+          serviceAccountName: {{ .Chart.Name }}-service-account
+          restartPolicy: OnFailure
+          containers:
+            - name: {{ .Chart.Name }}
+              image: {{ .Chart.AWSAccountNumber }}.dkr.ecr.us-east-1.amazonaws.com/{{ .Chart.Name }}:{{ .Values.version }}"
+              imagePullPolicy: Always
+              resources:
+                requests:
+                  memory: {{ .Values.requests.memory }}
+                  cpu: {{ .Values.requests.cpu }}
+                limits:
+                  memory: {{ .Values.limits.memory }}
+              env:
+                - name: s3_bucket
+                  value: {{ .Values.s3_bucket }}
+                - name: dynamodb_table
+                  value: {{ .Values.dynamodb_table }}
+                - name: log_level
+                  value: {{ .Values.log_level }}
+                - name: age_of_logs_to_be_archived_in_months
+                  value: "{{ .Values.age_of_logs_to_be_archived_in_months }}"
+                - name: export_task_sleep_time
+                  value: "{{ .Values.export_task_sleep_time }}"
+                - name: fetch_log_groups_sleep_time
+                  value: "{{ .Values.describe_log_groups_sleep_time }}"
+                - name: log_groups_retention_period
+                  value: "{{ .Values.log_groups_retention_period }}"
+                - name: duration_of_logs_to_be_archived_in_months
+                  value: "{{ .Values.duration_of_logs_to_be_archived_in_months }}"
+                - name: s3_URI_for_dynamodb_dumps
+                  value: {{ .Values.s3_URI_for_dynamodb_dumps }}
+                - name: new_retention_period
+                  value: "{{ .Values.new_retention_period }}"
+                - name: env
+                  value: {{ .Values.env }}

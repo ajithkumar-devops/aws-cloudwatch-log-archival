@@ -1,0 +1,7 @@
+pytest
+pytest-cov
+boto3
+python-dateutil
+moto
+botocore
+coverage
